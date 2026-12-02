@@ -337,9 +337,12 @@ export default function Home() {
             <Search aria-hidden="true" />
             <input aria-label="Search" placeholder="Search in Drive" />
           </label>
-          <span aria-label="Account" className={styles.avatar}>
-            RA
-          </span>
+          <a
+            href="/login"
+            className={styles.connectButton}
+          >
+            Connect
+          </a>
         </div>
         <div className={styles.content}>
           <div className={styles.pageHeader}>
