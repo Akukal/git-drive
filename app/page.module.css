@@ -3,10 +3,37 @@
   grid-template-columns: 248px minmax(0, 1fr);
   min-height: 760px;
   position: relative;
-  background: #fff;
+  background: #ffffff;
   color: #171717;
   font-size: 14px;
   line-height: 20px;
+}
+
+.app a {
+  color: #171717;
+  text-decoration: none;
+}
+
+.app .connectButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid #bfdccb;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: #171717;
+  transition: color 0.12s, border-color 0.12s, background-color 0.12s;
+}
+
+.app .connectButton:hover {
+  border-color: #137a4f;
+  color: #fff;
+  background: #137a4f;
 }
 
 .app :global(*) {
@@ -14,7 +41,7 @@
 }
 
 .app a {
-  color: inherit;
+  color: #171717;
   text-decoration: none;
 }
 
@@ -380,6 +407,29 @@
   border-radius: 10px;
   background: #f4f4f5;
   color: #737373;
+}
+
+.connectButton {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid #bfdccb;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: #171717;
+  transition: color 0.12s, border-color 0.12s, background-color 0.12s;
+}
+
+.connectButton:hover {
+  border-color: #137a4f;
+  color: #fff;
+  background: #137a4f;
 }
 
 .globalSearch input {
