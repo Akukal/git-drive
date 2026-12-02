@@ -1,0 +1,697 @@
+"use client";
+
+import {
+  ArrowUp,
+  Check,
+  ChevronDown,
+  Clock3,
+  FileImage,
+  Folder,
+  Grid2X2,
+  House,
+  Info,
+  List,
+  MoreVertical,
+  Plus,
+  Search,
+  Sparkles,
+  Star,
+  Trash2,
+  X,
+} from "lucide-react";
+import Link from "next/link";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import shell from "../page.module.css";
+import styles from "./page.module.css";
+
+type FilterKey = "type" | "people" | "modified" | "source";
+type FileType = "Images" | "Documents" | "Videos" | "Audio";
+type DriveFile = {
+  id: string;
+  name: string;
+  extension: string;
+  owner: string;
+  modified: string;
+  size: string;
+  type: FileType;
+  source: "My Drive" | "Shared with me";
+};
+
+const files: DriveFile[] = [
+  { id: "haikal", name: "haikal.jpg", extension: ".jpg", owner: "me", modified: "Apr 26", size: "412 KB", type: "Images", source: "My Drive" },
+  { id: "img-163542", name: "IMG_20260529_163542.jpg", extension: ".jpg", owner: "me", modified: "May 29", size: "192 KB", type: "Images", source: "My Drive" },
+  { id: "img-201459", name: "IMG_20260529_201459.jpg", extension: ".jpg", owner: "me", modified: "May 29", size: "235 KB", type: "Images", source: "My Drive" },
+  { id: "img-201737", name: "IMG_20260529_201737.jpg", extension: ".jpg", owner: "me", modified: "May 29", size: "209 KB", type: "Images", source: "My Drive" },
+  { id: "img-202323", name: "IMG_20260529_202323.jpg", extension: ".jpg", owner: "me", modified: "May 29", size: "147 KB", type: "Images", source: "My Drive" },
+  { id: "img-110208", name: "IMG_20260531_110208.jpg", extension: ".jpg", owner: "me", modified: "May 31", size: "173 KB", type: "Images", source: "My Drive" },
+  { id: "img-110258", name: "IMG_20260531_110258.jpg", extension: ".jpg", owner: "me", modified: "May 31", size: "212 KB", type: "Images", source: "My Drive" },
+  { id: "img-110422", name: "IMG_20260531_110422.jpg", extension: ".jpg", owner: "me", modified: "May 31", size: "186 KB", type: "Images", source: "My Drive" },
+  { id: "img-111015", name: "IMG_20260531_111015.jpg", extension: ".jpg", owner: "me", modified: "May 31", size: "254 KB", type: "Images", source: "My Drive" },
+];
+
+const filterLabels: Record<FilterKey, string> = {
+  type: "Type",
+  people: "People",
+  modified: "Modified",
+  source: "Source",
+};
+
+const filterOptions: Record<FilterKey, string[]> = {
+  type: ["Any type", "Images", "Documents", "Videos", "Audio"],
+  people: ["Anyone", "Me", "Shared with me"],
+  modified: ["Any time", "Apr 26", "May 29", "May 31"],
+  source: ["All sources", "My Drive", "Shared with me"],
+};
+
+const initialFilters: Record<FilterKey, string> = {
+  type: "Any type",
+  people: "Anyone",
+  modified: "Any time",
+  source: "All sources",
+};
+
+const filterMatch = (file: DriveFile, key: FilterKey, value: string) => {
+  switch (key) {
+    case "type":
+      return value === "Any type" || file.type === value;
+    case "people":
+      return value === "Anyone" || (value === "Me" && file.owner === "me");
+    case "modified":
+      return value === "Any time" || file.modified === value;
+    case "source":
+      return value === "All sources" || file.source === value;
+  }
+};
+
+export default function MyDrive() {
+  const [selectedExtensions, setSelectedExtensions] = useState<Set<string>>(
+    () => new Set(),
+  );
+  const [extensionSearch, setExtensionSearch] = useState("");
+  const [extensionPickerOpen, setExtensionPickerOpen] = useState(false);
+  const [filters, setFilters] =
+    useState<Record<FilterKey, string>>(initialFilters);
+  const [driveSearch, setDriveSearch] = useState("");
+  const [openFilter, setOpenFilter] = useState<FilterKey | null>(null);
+  const [titleMenuOpen, setTitleMenuOpen] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [view, setView] = useState<"list" | "grid">("list");
+  const [ascending, setAscending] = useState(true);
+  const [openFileMenu, setOpenFileMenu] = useState<string | null>(null);
+  const extensionPickerRef = useRef<HTMLDivElement>(null);
+  const extensionSearchRef = useRef<HTMLInputElement>(null);
+  const addButtonRef = useRef<HTMLButtonElement>(null);
+
+  const availableExtensions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const file of files) {
+      counts.set(file.extension, (counts.get(file.extension) ?? 0) + 1);
+    }
+    return [...counts].map(([name, count]) => ({ name, count }));
+  }, []);
+
+  const filteredExtensions = useMemo(() => {
+    const query = extensionSearch.trim().toLowerCase().replace(/^\./, "");
+    return availableExtensions
+      .filter((extension) => extension.name.slice(1).includes(query))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  }, [availableExtensions, extensionSearch]);
+
+  const visibleFiles = useMemo(() => {
+    const activeFilters = (Object.keys(filters) as FilterKey[]).filter(
+      (key) => filters[key] !== initialFilters[key],
+    );
+    const query = driveSearch.trim().toLowerCase();
+    return files
+      .filter((file) => {
+        const matchesExtension =
+          selectedExtensions.size === 0 ||
+          selectedExtensions.has(file.extension);
+        const matchesFilters = activeFilters.every((key) =>
+          filterMatch(file, key, filters[key]),
+        );
+        const matchesSearch =
+          query.length === 0 || file.name.toLowerCase().includes(query);
+        return matchesExtension && matchesFilters && matchesSearch;
+      })
+      .sort((a, b) =>
+        ascending
+          ? a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
+          : b.name.localeCompare(a.name, undefined, { sensitivity: "base" }),
+      );
+  }, [ascending, driveSearch, filters, selectedExtensions]);
+
+  const closeExtensionPicker = useCallback(() => {
+    setExtensionPickerOpen(false);
+    requestAnimationFrame(() => addButtonRef.current?.focus());
+  }, []);
+
+  useEffect(() => {
+    if (extensionPickerOpen) extensionSearchRef.current?.focus();
+  }, [extensionPickerOpen]);
+
+  useEffect(() => {
+    if (!extensionPickerOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !extensionPickerRef.current?.contains(event.target)
+      ) {
+        closeExtensionPicker();
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeExtensionPicker();
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [closeExtensionPicker, extensionPickerOpen]);
+
+  const toggleExtension = (extension: string) => {
+    setSelectedExtensions((current) => {
+      const next = new Set(current);
+      if (next.has(extension)) next.delete(extension);
+      else next.add(extension);
+      return next;
+    });
+  };
+
+  const toggleExtensionPicker = () => {
+    if (extensionPickerOpen) {
+      closeExtensionPicker();
+      return;
+    }
+    setExtensionSearch("");
+    setExtensionPickerOpen(true);
+  };
+
+  const chooseFilter = (key: FilterKey, value: string) => {
+    setFilters((current) => ({ ...current, [key]: value }));
+    setOpenFilter(null);
+  };
+
+  return (
+    <div className={shell.app}>
+      <aside className={shell.sidebar}>
+        <div className={shell.brand}>GitDrive</div>
+        <button className={shell.newButton} type="button">
+          <Plus aria-hidden="true" />
+          New
+        </button>
+        <nav aria-label="Main navigation" className={shell.navigation}>
+          <Link className={shell.navItem} href="/">
+            <House aria-hidden="true" />
+            Home
+          </Link>
+          <Link
+            aria-current="page"
+            className={`${shell.navItem} ${shell.active}`}
+            href="/my-drive"
+          >
+            <Folder aria-hidden="true" />
+            My Drive
+          </Link>
+          <a className={shell.navItem} href="#">
+            <Clock3 aria-hidden="true" />
+            Recent
+          </a>
+          <a className={shell.navItem} href="#">
+            <Star aria-hidden="true" />
+            Starred
+          </a>
+          <a className={shell.navItem} href="#">
+            <Trash2 aria-hidden="true" />
+            Trash
+          </a>
+        </nav>
+
+        <div className={shell.filterHeading}>
+          <span>File types</span>
+          {selectedExtensions.size > 0 && (
+            <button
+              className={shell.linkButton}
+              onClick={() => setSelectedExtensions(new Set())}
+              type="button"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+        {selectedExtensions.size > 0 ? (
+          <div className={shell.chips}>
+            {[...selectedExtensions].map((extension) => (
+              <button
+                aria-label={`Remove ${extension} filter`}
+                className={`${shell.chip} ${shell.mono}`}
+                key={extension}
+                onClick={() => toggleExtension(extension)}
+                type="button"
+              >
+                {extension}
+                <em>
+                  {availableExtensions.find((item) => item.name === extension)
+                    ?.count ?? 0}
+                </em>
+                <X aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className={shell.hint}>
+            Choose the extensions you want to see. Only extensions found in
+            your drive are listed.
+          </p>
+        )}
+
+        <div className={shell.picker} ref={extensionPickerRef}>
+          <button
+            aria-expanded={extensionPickerOpen}
+            aria-haspopup="dialog"
+            className={shell.addButton}
+            onClick={toggleExtensionPicker}
+            ref={addButtonRef}
+            type="button"
+          >
+            <Plus aria-hidden="true" />
+            {selectedExtensions.size > 0
+              ? "Add or remove"
+              : "Choose extensions"}
+          </button>
+          {extensionPickerOpen && (
+            <div
+              aria-label="Choose extensions"
+              className={shell.popover}
+              role="dialog"
+            >
+              <label className={shell.searchExtensions}>
+                <Search aria-hidden="true" />
+                <input
+                  aria-label="Search extensions"
+                  autoComplete="off"
+                  onChange={(event) => setExtensionSearch(event.target.value)}
+                  placeholder="Search extensions"
+                  ref={extensionSearchRef}
+                  spellCheck={false}
+                  value={extensionSearch}
+                />
+              </label>
+              <div className={shell.extensionList}>
+                {filteredExtensions.length > 0 ? (
+                  filteredExtensions.map((extension) => (
+                    <button
+                      aria-checked={selectedExtensions.has(extension.name)}
+                      className={shell.extensionOption}
+                      key={extension.name}
+                      onClick={() => toggleExtension(extension.name)}
+                      role="checkbox"
+                      type="button"
+                    >
+                      <span className={shell.checkbox}>
+                        <Check aria-hidden="true" />
+                      </span>
+                      <span className={shell.mono}>{extension.name}</span>
+                      <span className={shell.extensionCount}>
+                        {extension.count}
+                      </span>
+                    </button>
+                  ))
+                ) : (
+                  <div className={shell.noMatches}>
+                    No extension matches “{extensionSearch.trim()}”.
+                  </div>
+                )}
+              </div>
+              <div className={shell.popoverFooter}>
+                <span>
+                  {selectedExtensions.size > 0
+                    ? `${selectedExtensions.size} selected`
+                    : "None selected"}
+                </span>
+                <button
+                  className={shell.linkButton}
+                  onClick={closeExtensionPicker}
+                  type="button"
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className={shell.repository}>
+          <div>
+            <span className={shell.connectionDot} />
+            gitdrive-storage-a1b2c3
+          </div>
+          <p>Connected</p>
+        </div>
+      </aside>
+
+      <main className={shell.main}>
+        <div className={shell.toolbar}>
+          <label className={shell.globalSearch}>
+            <Search aria-hidden="true" />
+            <input
+              aria-label="Search"
+              onChange={(event) => setDriveSearch(event.target.value)}
+              placeholder="Search in Drive"
+              value={driveSearch}
+            />
+          </label>
+          <span aria-label="Account" className={shell.avatar}>
+            RA
+          </span>
+        </div>
+
+        <div className={shell.content}>
+          <header className={styles.driveHeader}>
+            <div className={styles.titleMenu}>
+              <button
+                aria-expanded={titleMenuOpen}
+                className={styles.titleButton}
+                onClick={() => setTitleMenuOpen((open) => !open)}
+                type="button"
+              >
+                <h1>My Drive</h1>
+                <ChevronDown aria-hidden="true" />
+              </button>
+              {titleMenuOpen && (
+                <div className={styles.titlePopover} role="menu">
+                  <button
+                    onClick={() => setTitleMenuOpen(false)}
+                    role="menuitem"
+                    type="button"
+                  >
+                    My Drive
+                  </button>
+                  <button
+                    onClick={() => setTitleMenuOpen(false)}
+                    role="menuitem"
+                    type="button"
+                  >
+                    Shared with me
+                  </button>
+                  <button
+                    onClick={() => setTitleMenuOpen(false)}
+                    role="menuitem"
+                    type="button"
+                  >
+                    Starred
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className={styles.headerActions}>
+              <div
+                aria-label="View mode"
+                className={styles.viewToggle}
+                role="group"
+              >
+                <button
+                  aria-label="List view"
+                  aria-pressed={view === "list"}
+                  className={view === "list" ? styles.selectedView : ""}
+                  onClick={() => setView("list")}
+                  type="button"
+                >
+                  {view === "list" && <Check aria-hidden="true" />}
+                  <List aria-hidden="true" />
+                </button>
+                <button
+                  aria-label="Grid view"
+                  aria-pressed={view === "grid"}
+                  className={view === "grid" ? styles.selectedView : ""}
+                  onClick={() => setView("grid")}
+                  type="button"
+                >
+                  <Grid2X2 aria-hidden="true" />
+                </button>
+              </div>
+              <div className={styles.infoWrap}>
+                <button
+                  aria-expanded={infoOpen}
+                  aria-label="Drive information"
+                  className={styles.iconButton}
+                  onClick={() => setInfoOpen((open) => !open)}
+                  type="button"
+                >
+                  <Info aria-hidden="true" />
+                </button>
+                {infoOpen && (
+                  <div className={styles.infoPopover} role="status">
+                    Files in this view belong to your GitDrive repository.
+                  </div>
+                )}
+              </div>
+            </div>
+          </header>
+
+          <section aria-label="Drive filters" className={styles.filters}>
+            <div className={styles.aiWrap}>
+              <button
+                aria-expanded={aiOpen}
+                className={styles.aiButton}
+                onClick={() => setAiOpen((open) => !open)}
+                type="button"
+              >
+                <Sparkles aria-hidden="true" />
+                Ask AI
+              </button>
+              {aiOpen && (
+                <div className={styles.aiPopover} role="status">
+                  AI file search is coming soon.
+                </div>
+              )}
+            </div>
+            <span aria-hidden="true" className={styles.divider} />
+            {(Object.keys(filterLabels) as FilterKey[]).map((key) => (
+              <div className={styles.filterWrap} key={key}>
+                <button
+                  aria-expanded={openFilter === key}
+                  aria-haspopup="menu"
+                  className={styles.filterButton}
+                  onClick={() =>
+                    setOpenFilter((open) => (open === key ? null : key))
+                  }
+                  type="button"
+                >
+                  {filters[key] === initialFilters[key]
+                    ? filterLabels[key]
+                    : filters[key]}
+                  <ChevronDown aria-hidden="true" />
+                </button>
+                {openFilter === key && (
+                  <div className={styles.filterMenu} role="menu">
+                    {filterOptions[key].map((option) => (
+                      <button
+                        aria-checked={filters[key] === option}
+                        className={styles.filterOption}
+                        key={option}
+                        onClick={() => chooseFilter(key, option)}
+                        role="menuitemradio"
+                        type="button"
+                      >
+                        {option}
+                        {filters[key] === option && (
+                          <Check aria-hidden="true" />
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </section>
+
+          {view === "list" ? (
+            <section
+              aria-label="Files in My Drive"
+              className={styles.fileTable}
+              role="table"
+            >
+              <div
+                className={`${styles.tableRow} ${styles.tableHeader}`}
+                role="row"
+              >
+                <div
+                  aria-sort={ascending ? "ascending" : "descending"}
+                  className={styles.nameHeaderCell}
+                  role="columnheader"
+                >
+                  <button
+                    aria-label={`Sort by name ${ascending ? "ascending" : "descending"}`}
+                    className={styles.nameHeading}
+                    onClick={() => setAscending((current) => !current)}
+                    type="button"
+                  >
+                    Name
+                    <span className={styles.sortIcon}>
+                      <ArrowUp aria-hidden="true" />
+                    </span>
+                  </button>
+                </div>
+                <span role="columnheader">Owner</span>
+                <span role="columnheader">Date modified</span>
+                <span role="columnheader">File size</span>
+                <span
+                  aria-hidden="true"
+                  className={styles.headerMenu}
+                  role="columnheader"
+                >
+                  <List />
+                </span>
+              </div>
+
+              {visibleFiles.map((file) => (
+                <div className={styles.tableRow} key={file.id} role="row">
+                  <span className={styles.fileName} role="cell">
+                    <span className={styles.imageIcon}>
+                      <FileImage aria-hidden="true" />
+                    </span>
+                    <span className={styles.fileNameText}>{file.name}</span>
+                  </span>
+                  <span className={styles.owner} role="cell">
+                    <span aria-hidden="true" className={styles.ownerAvatar}>
+                      RA
+                    </span>
+                    {file.owner}
+                  </span>
+                  <span className={styles.fileMeta} role="cell">
+                    {file.modified}
+                  </span>
+                  <span className={styles.fileMeta} role="cell">
+                    {file.size}
+                  </span>
+                  <div className={styles.fileMenuWrap} role="cell">
+                    <button
+                      aria-expanded={openFileMenu === file.id}
+                      aria-label={`More options for ${file.name}`}
+                      className={styles.moreButton}
+                      onClick={() =>
+                        setOpenFileMenu((open) =>
+                          open === file.id ? null : file.id,
+                        )
+                      }
+                      type="button"
+                    >
+                      <MoreVertical aria-hidden="true" />
+                    </button>
+                    {openFileMenu === file.id && (
+                      <div className={styles.fileMenu} role="menu">
+                        <button
+                          onClick={() => setOpenFileMenu(null)}
+                          role="menuitem"
+                          type="button"
+                        >
+                          Preview
+                        </button>
+                        <button
+                          onClick={() => setOpenFileMenu(null)}
+                          role="menuitem"
+                          type="button"
+                        >
+                          Download
+                        </button>
+                        <button
+                          onClick={() => setOpenFileMenu(null)}
+                          role="menuitem"
+                          type="button"
+                        >
+                          Rename
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+              {visibleFiles.length === 0 && (
+                <p className={styles.emptyState}>
+                  No files match these filters.
+                </p>
+              )}
+            </section>
+          ) : (
+            <section
+              aria-label="Files in My Drive"
+              className={styles.fileGrid}
+            >
+              {visibleFiles.map((file) => (
+                <article className={styles.fileCard} key={file.id}>
+                  <div className={styles.imagePreview}>
+                    <FileImage aria-hidden="true" />
+                  </div>
+                  <div className={styles.cardDetails}>
+                    <span className={styles.imageIcon}>
+                      <FileImage aria-hidden="true" />
+                    </span>
+                    <span className={styles.cardName}>{file.name}</span>
+                    <button
+                      aria-label={`More options for ${file.name}`}
+                      className={styles.moreButton}
+                      onClick={() =>
+                        setOpenFileMenu((open) =>
+                          open === file.id ? null : file.id,
+                        )
+                      }
+                      type="button"
+                    >
+                      <MoreVertical aria-hidden="true" />
+                    </button>
+                    {openFileMenu === file.id && (
+                      <div className={styles.fileMenu} role="menu">
+                        <button
+                          onClick={() => setOpenFileMenu(null)}
+                          role="menuitem"
+                          type="button"
+                        >
+                          Preview
+                        </button>
+                        <button
+                          onClick={() => setOpenFileMenu(null)}
+                          role="menuitem"
+                          type="button"
+                        >
+                          Download
+                        </button>
+                        <button
+                          onClick={() => setOpenFileMenu(null)}
+                          role="menuitem"
+                          type="button"
+                        >
+                          Rename
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  <span className={styles.cardMeta}>
+                    {file.modified} · {file.size}
+                  </span>
+                </article>
+              ))}
+              {visibleFiles.length === 0 && (
+                <p className={styles.emptyState}>
+                  No files match these filters.
+                </p>
+              )}
+            </section>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
