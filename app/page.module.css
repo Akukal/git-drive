@@ -138,6 +138,221 @@
   font-weight: 500;
 }
 
+.quickAccessCreateButton {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-right: -6px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #0e5c3c;
+}
+
+.quickAccessCreateButton:hover:not(:disabled) {
+  background: #e6f2eb;
+}
+
+.quickAccessCreateButton:disabled {
+  cursor: wait;
+  opacity: 0.5;
+}
+
+.quickAccessList {
+  display: grid;
+  gap: 2px;
+  padding: 0 2px;
+}
+
+.quickAccessRow {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  border-radius: 8px;
+}
+
+.quickAccessButton {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #525252;
+  text-align: left;
+}
+
+.quickAccessButton:hover,
+.quickAccessButton[aria-pressed="true"] {
+  background: #eaf3ed;
+  color: #155c41;
+}
+
+.quickAccessButton > :global(svg) {
+  width: 16px;
+  height: 16px;
+  color: #6e8274;
+}
+
+.quickAccessButton[aria-pressed="true"] > :global(svg) {
+  color: #155c41;
+}
+
+.quickAccessText {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  line-height: 17px;
+}
+
+.quickAccessText > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quickAccessText small {
+  color: #858f87;
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.quickAccessDelete {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-right: 4px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #858f87;
+}
+
+.quickAccessDelete:hover {
+  background: #fcebea;
+  color: #b5473d;
+}
+
+.quickAccessDelete :global(svg) {
+  width: 14px;
+  height: 14px;
+}
+
+.customQuickAccessForm {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 12px;
+  padding: 12px;
+  border: 1px solid #e4e9e4;
+  border-radius: 12px;
+  background: #fbfcfb;
+}
+
+.customQuickAccessName {
+  display: grid;
+  gap: 5px;
+  color: #525e55;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.customQuickAccessName input {
+  width: 100%;
+  height: 34px;
+  padding: 0 9px;
+  border: 1px solid #dfe5df;
+  border-radius: 7px;
+  background: #fff;
+  color: #171717;
+  font: inherit;
+  font-size: 12px;
+}
+
+.customQuickAccessHint {
+  margin: 0;
+  color: #737d75;
+  font-size: 11px;
+  line-height: 15px;
+}
+
+.customQuickAccessExtensions {
+  max-height: 176px;
+  overflow-y: auto;
+  padding: 3px;
+  border: 1px solid #ecefec;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.customQuickAccessExtension {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  min-height: 30px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.customQuickAccessExtension:hover {
+  background: #f5f7f5;
+}
+
+.customQuickAccessExtension input {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  accent-color: #137a4f;
+}
+
+.customQuickAccessExtension .extensionCount {
+  font-size: 11px;
+}
+
+.customQuickAccessActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.customQuickAccessCancel,
+.customQuickAccessSave {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid #dfe5df;
+  border-radius: 7px;
+  background: #fff;
+  color: #525e55;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.customQuickAccessSave {
+  border-color: #155c41;
+  background: #155c41;
+  color: #fff;
+}
+
+.customQuickAccessSave:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.quickAccessError {
+  margin: 6px 8px;
+  color: #a13830;
+  font-size: 12px;
+  line-height: 16px;
+}
+
 .linkButton {
   height: 24px;
   margin-right: -6px;

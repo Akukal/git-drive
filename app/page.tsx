@@ -20,7 +20,14 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import styles from "./page.module.css";
 
 const storageCategories = [
@@ -54,6 +61,71 @@ const extensions = [
   { name: ".glb", count: 2 },
   { name: ".mov", count: 1 },
 ];
+
+type CustomQuickAccess = {
+  id: string;
+  name: string;
+  extensions: string[];
+};
+
+const availableExtensions = new Set(extensions.map((extension) => extension.name));
+const groupedExtensions = [
+  {
+    id: "documents",
+    name: "Documents",
+    icon: FileText,
+    extensions: [
+      ".pdf",
+      ".docx",
+      ".xlsx",
+      ".pptx",
+      ".md",
+      ".txt",
+      ".json",
+    ],
+  },
+  {
+    id: "images",
+    name: "Images",
+    icon: ImageIcon,
+    extensions: [".jpg", ".png", ".heic", ".psd", ".webp"],
+  },
+  {
+    id: "video",
+    name: "Video",
+    icon: Video,
+    extensions: [".mp4", ".mov"],
+  },
+  {
+    id: "audio",
+    name: "Audio",
+    icon: Music2,
+    extensions: [".m4a", ".mp3"],
+  },
+];
+const classifiedExtensions = new Set(
+  groupedExtensions.flatMap((group) => group.extensions),
+);
+const builtInQuickAccess = [
+  ...groupedExtensions.map((group) => ({
+    ...group,
+    extensions: group.extensions.filter((extension) =>
+      availableExtensions.has(extension),
+    ),
+  })),
+  {
+    id: "other",
+    name: "Other",
+    icon: Box,
+    extensions: extensions
+      .map((extension) => extension.name)
+      .filter(
+        (extension) =>
+          availableExtensions.has(extension) &&
+          !classifiedExtensions.has(extension),
+      ),
+  },
+].filter((group) => group.extensions.length > 0);
 
 type FileIcon = "doc" | "img" | "aud" | "vid" | "oth";
 
@@ -91,6 +163,20 @@ const quickAccess = [
   { name: "3D models", count: "15 files" },
 ];
 
+const customQuickAccessStorageKey =
+  "git-drive:gitdrive-storage-a1b2c3:quick-access";
+
+function isCustomQuickAccess(value: unknown): value is CustomQuickAccess {
+  if (typeof value !== "object" || value === null) return false;
+  const item = value as Record<string, unknown>;
+  return (
+    typeof item.id === "string" &&
+    typeof item.name === "string" &&
+    Array.isArray(item.extensions) &&
+    item.extensions.every((extension) => typeof extension === "string")
+  );
+}
+
 const totalStorage = 5000;
 const usedStorage = storageCategories.reduce((total, category) => total + category.size, 0);
 const formatSize = (size: number) =>
@@ -103,6 +189,23 @@ export default function Home() {
   const [search, setSearch] = useState("");
   const [pickerOpen, setPickerOpen] = useState(false);
   const [hoveredCategory, setHoveredCategory] = useState<number | null>(null);
+  const [customQuickAccess, setCustomQuickAccess] = useState<
+    CustomQuickAccess[]
+  >([]);
+  const [customQuickAccessLoaded, setCustomQuickAccessLoaded] = useState(false);
+  const [quickAccessStorageError, setQuickAccessStorageError] = useState<
+    string | null
+  >(null);
+  const [activeQuickAccess, setActiveQuickAccess] = useState<string | null>(
+    null,
+  );
+  const [createQuickAccessOpen, setCreateQuickAccessOpen] = useState(false);
+  const [customQuickAccessName, setCustomQuickAccessName] = useState("");
+  const [customQuickAccessExtensions, setCustomQuickAccessExtensions] =
+    useState<Set<string>>(() => new Set());
+  const [customQuickAccessFormError, setCustomQuickAccessFormError] = useState<
+    string | null
+  >(null);
   const pickerRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const addButtonRef = useRef<HTMLButtonElement>(null);
@@ -125,6 +228,45 @@ export default function Home() {
       selectedExtensions.size === 0 || selectedExtensions.has(file.extension),
   );
   const selectedList = [...selectedExtensions];
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      try {
+        const savedQuickAccess = window.localStorage.getItem(
+          customQuickAccessStorageKey,
+        );
+        if (savedQuickAccess) {
+          const parsed: unknown = JSON.parse(savedQuickAccess);
+          if (!Array.isArray(parsed) || !parsed.every(isCustomQuickAccess)) {
+            throw new Error("Saved quick access data has an invalid format.");
+          }
+
+          const available = new Set(
+            extensions.map((extension) => extension.name),
+          );
+          setCustomQuickAccess(
+            parsed
+              .map((item) => ({
+                ...item,
+                extensions: [...new Set(item.extensions)].filter((extension) =>
+                  available.has(extension),
+                ),
+              }))
+              .filter((item) => item.extensions.length > 0),
+          );
+        }
+      } catch (error) {
+        console.error("Could not load saved quick access filters.", error);
+        setQuickAccessStorageError(
+          "Saved quick access filters could not be loaded.",
+        );
+      } finally {
+        setCustomQuickAccessLoaded(true);
+      }
+    }, 0);
+
+    return () => window.clearTimeout(timeout);
+  }, []);
 
   const closePicker = useCallback(() => {
     setPickerOpen(false);
@@ -161,6 +303,7 @@ export default function Home() {
   }, [pickerOpen, closePicker]);
 
   const toggleExtension = (extension: string) => {
+    setActiveQuickAccess(null);
     setSelectedExtensions((current) => {
       const next = new Set(current);
       if (next.has(extension)) next.delete(extension);
@@ -169,7 +312,91 @@ export default function Home() {
     });
   };
 
-  const clearExtensions = () => setSelectedExtensions(new Set());
+  const clearExtensions = () => {
+    setActiveQuickAccess(null);
+    setSelectedExtensions(new Set());
+  };
+  const applyQuickAccess = (id: string, names: string[]) => {
+    if (activeQuickAccess === id) {
+      clearExtensions();
+      return;
+    }
+
+    setActiveQuickAccess(id);
+    setSelectedExtensions(new Set(names));
+  };
+  const persistCustomQuickAccess = (next: CustomQuickAccess[]) => {
+    try {
+      window.localStorage.setItem(
+        customQuickAccessStorageKey,
+        JSON.stringify(next),
+      );
+      setCustomQuickAccess(next);
+      setQuickAccessStorageError(null);
+      return true;
+    } catch (error) {
+      console.error("Could not save quick access filters.", error);
+      setQuickAccessStorageError("Quick access changes could not be saved.");
+      return false;
+    }
+  };
+  const createCustomQuickAccess = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const name = customQuickAccessName.trim();
+    if (!name) {
+      setCustomQuickAccessFormError("Enter a name for this quick access.");
+      return;
+    }
+    if (customQuickAccessExtensions.size === 0) {
+      setCustomQuickAccessFormError("Choose at least one file extension.");
+      return;
+    }
+    if (
+      [...builtInQuickAccess, ...customQuickAccess].some(
+        (item) => item.name.toLowerCase() === name.toLowerCase(),
+      )
+    ) {
+      setCustomQuickAccessFormError(
+        "A quick access with this name already exists.",
+      );
+      return;
+    }
+
+    const created: CustomQuickAccess = {
+      id: crypto.randomUUID(),
+      name,
+      extensions: [...customQuickAccessExtensions].filter((extension) =>
+        availableExtensions.has(extension),
+      ),
+    };
+    if (created.extensions.length === 0) {
+      setCustomQuickAccessFormError("Choose an available file extension.");
+      return;
+    }
+
+    if (persistCustomQuickAccess([...customQuickAccess, created])) {
+      setCustomQuickAccessName("");
+      setCustomQuickAccessExtensions(new Set());
+      setCustomQuickAccessFormError(null);
+      setCreateQuickAccessOpen(false);
+      applyQuickAccess(created.id, created.extensions);
+    }
+  };
+  const removeCustomQuickAccess = (item: CustomQuickAccess) => {
+    const next = customQuickAccess.filter((quickAccess) => quickAccess.id !== item.id);
+    if (persistCustomQuickAccess(next) && activeQuickAccess === item.id) {
+      clearExtensions();
+    }
+  };
+  const toggleCustomQuickAccessExtension = (extension: string) => {
+    setCustomQuickAccessExtensions((current) => {
+      const next = new Set(current);
+      if (next.has(extension)) next.delete(extension);
+      else next.add(extension);
+      return next;
+    });
+    setCustomQuickAccessFormError(null);
+  };
   const togglePicker = () => {
     if (pickerOpen) {
       closePicker();
@@ -210,6 +437,148 @@ export default function Home() {
             Trash
           </a>
         </nav>
+
+        <div className={styles.filterHeading}>
+          <span>Quick access</span>
+          <button
+            aria-controls="create-quick-access"
+            aria-expanded={createQuickAccessOpen}
+            aria-label="Create quick access"
+            className={styles.quickAccessCreateButton}
+            disabled={!customQuickAccessLoaded}
+            onClick={() => {
+              setCreateQuickAccessOpen((open) => !open);
+              setCustomQuickAccessFormError(null);
+            }}
+            type="button"
+          >
+            <Plus aria-hidden="true" />
+          </button>
+        </div>
+        <nav
+          aria-label="Quick access filters"
+          className={styles.quickAccessList}
+        >
+          {builtInQuickAccess.map((item) => {
+            const QuickAccessIcon = item.icon;
+            return (
+              <div className={styles.quickAccessRow} key={item.id}>
+                <button
+                  aria-pressed={activeQuickAccess === item.id}
+                  className={styles.quickAccessButton}
+                  onClick={() => applyQuickAccess(item.id, item.extensions)}
+                  type="button"
+                >
+                  <QuickAccessIcon aria-hidden="true" />
+                  <span className={styles.quickAccessText}>
+                    <span>{item.name}</span>
+                    <small>{item.extensions.length} types</small>
+                  </span>
+                </button>
+              </div>
+            );
+          })}
+          {customQuickAccess.map((item) => (
+            <div className={styles.quickAccessRow} key={item.id}>
+              <button
+                aria-pressed={activeQuickAccess === item.id}
+                className={styles.quickAccessButton}
+                onClick={() => applyQuickAccess(item.id, item.extensions)}
+                type="button"
+              >
+                <Folder aria-hidden="true" />
+                <span className={styles.quickAccessText}>
+                  <span>{item.name}</span>
+                  <small>{item.extensions.length} types</small>
+                </span>
+              </button>
+              <button
+                aria-label={`Delete ${item.name} quick access`}
+                className={styles.quickAccessDelete}
+                onClick={() => removeCustomQuickAccess(item)}
+                type="button"
+              >
+                <X aria-hidden="true" />
+              </button>
+            </div>
+          ))}
+        </nav>
+        {quickAccessStorageError && (
+          <p className={styles.quickAccessError} role="alert">
+            {quickAccessStorageError}
+          </p>
+        )}
+        {createQuickAccessOpen && (
+          <form
+            className={styles.customQuickAccessForm}
+            id="create-quick-access"
+            onSubmit={createCustomQuickAccess}
+          >
+            <label className={styles.customQuickAccessName}>
+              Name
+              <input
+                autoComplete="off"
+                maxLength={32}
+                onChange={(event) => {
+                  setCustomQuickAccessName(event.target.value);
+                  setCustomQuickAccessFormError(null);
+                }}
+                placeholder="e.g. Design files"
+                value={customQuickAccessName}
+              />
+            </label>
+            <p className={styles.customQuickAccessHint}>
+              Choose file types available in your drive.
+            </p>
+            <div
+              aria-label="Available file extensions"
+              className={styles.customQuickAccessExtensions}
+            >
+              {extensions.map((extension) => (
+                <label
+                  className={styles.customQuickAccessExtension}
+                  key={extension.name}
+                >
+                  <input
+                    checked={customQuickAccessExtensions.has(extension.name)}
+                    onChange={() =>
+                      toggleCustomQuickAccessExtension(extension.name)
+                    }
+                    type="checkbox"
+                  />
+                  <span className={styles.mono}>{extension.name}</span>
+                  <span className={styles.extensionCount}>
+                    {extension.count}
+                  </span>
+                </label>
+              ))}
+            </div>
+            {customQuickAccessFormError && (
+              <p className={styles.quickAccessError} role="alert">
+                {customQuickAccessFormError}
+              </p>
+            )}
+            <div className={styles.customQuickAccessActions}>
+              <button
+                className={styles.customQuickAccessCancel}
+                onClick={() => setCreateQuickAccessOpen(false)}
+                type="button"
+              >
+                Cancel
+              </button>
+              <button
+                className={styles.customQuickAccessSave}
+                disabled={
+                  customQuickAccessName.trim().length === 0 ||
+                  customQuickAccessExtensions.size === 0
+                }
+                type="submit"
+              >
+                Save
+              </button>
+            </div>
+          </form>
+        )}
 
         <div className={styles.filterHeading}>
           <span>File types</span>
