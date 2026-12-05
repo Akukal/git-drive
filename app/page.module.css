@@ -1,7 +1,11 @@
 .app {
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
-  min-height: 100vh;
+  grid-template-rows: minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
   position: relative;
   background: #f5f7f4;
   color: #17211b;
@@ -65,6 +69,9 @@
 .sidebar {
   display: flex;
   flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
   padding: 22px 16px;
   border-right: 1px solid #e8eee8;
   background: #fff;
@@ -80,6 +87,7 @@
 
 .newButton {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 8px;
   width: fit-content;
@@ -602,6 +610,10 @@
 
 .main {
   min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
 }
 
 .toolbar {
