@@ -27,6 +27,7 @@ import {
   useRef,
   useState,
 } from "react";
+import NewButton from "../../components/NewButton";
 import shell from "../page.module.css";
 import styles from "./page.module.css";
 
@@ -207,10 +208,7 @@ export default function MyDrive() {
     <div className={shell.app}>
       <aside className={shell.sidebar}>
         <div className={shell.brand}>GitDrive</div>
-        <button className={shell.newButton} type="button">
-          <Plus aria-hidden="true" />
-          New
-        </button>
+        <NewButton />
         <nav aria-label="Main navigation" className={shell.navigation}>
           <Link className={shell.navItem} href="/">
             <House aria-hidden="true" />

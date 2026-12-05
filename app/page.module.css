@@ -85,29 +85,6 @@
   letter-spacing: -0.04em;
 }
 
-.newButton {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 8px;
-  width: fit-content;
-  height: 40px;
-  margin: 0 0 16px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 12px;
-  background: #155c41;
-  color: #fff;
-  font-weight: 500;
-  box-shadow: 0 5px 12px rgb(21 92 65 / 14%);
-  transition: background-color 0.12s, transform 0.12s;
-}
-
-.newButton:hover {
-  background: #104a34;
-  transform: translateY(-1px);
-}
-
 .navigation {
   display: flex;
   flex-direction: column;

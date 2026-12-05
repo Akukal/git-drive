@@ -20,6 +20,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import NewButton from "../components/NewButton";
 import {
   useCallback,
   useEffect,
@@ -411,10 +412,7 @@ export default function Home() {
     <div className={styles.app}>
       <aside className={styles.sidebar}>
         <div className={styles.brand}>GitDrive</div>
-        <button className={styles.newButton} type="button">
-          <Plus aria-hidden="true" />
-          New
-        </button>
+        <NewButton />
         <nav aria-label="Main navigation" className={styles.navigation}>
           <a className={`${styles.navItem} ${styles.active}`} href="#">
             <House aria-hidden="true" />
