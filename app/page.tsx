@@ -345,160 +345,191 @@ export default function Home() {
           </a>
         </div>
         <div className={styles.content}>
-          <div className={styles.pageHeader}>
-            <h1>Home</h1>
-            <div className={styles.storage}>
-              <div className={styles.storageLabel}>
-                <span>
-                  <b>{formatSize(usedStorage)}</b> of 5 GB
-                </span>
-                <span className={styles.note}>
-                  <Info aria-hidden="true" />
-                  Deleting a file doesn&apos;t shrink the repository history
-                </span>
-              </div>
-              <div
-                aria-label={`Storage by file type: ${storageCategories
-                  .map(
-                    (category) =>
-                      `${category.name} ${formatSize(category.size)}`,
-                  )
-                  .join(", ")}, free ${formatSize(totalStorage - usedStorage)}`}
-                className={styles.storageBar}
-                role="img"
-              >
-                {storageCategories.map((category, index) => (
+          <div className={styles.bentoGrid}>
+            <section
+              aria-labelledby="home-title"
+              className={`${styles.bentoCard} ${styles.storageCard}`}
+            >
+              <div className={styles.pageHeader}>
+                <div className={styles.welcomeText}>
+                  <span className={styles.eyebrow}>YOUR DRIVE</span>
+                  <h1 id="home-title">Home</h1>
+                </div>
+                <div className={styles.storage}>
+                  <div className={styles.storageLabel}>
+                  <span>
+                    <b>{formatSize(usedStorage)}</b> of 5 GB
+                  </span>
+                  <span className={styles.note}>
+                    <Info aria-hidden="true" />
+                    Deleting a file doesn&apos;t shrink the repository history
+                  </span>
+                  </div>
+                  <div
+                  aria-label={`Storage by file type: ${storageCategories
+                    .map(
+                      (category) =>
+                        `${category.name} ${formatSize(category.size)}`,
+                    )
+                    .join(", ")}, free ${formatSize(totalStorage - usedStorage)}`}
+                  className={styles.storageBar}
+                  role="img"
+                  >
+                  {storageCategories.map((category, index) => (
+                    <i
+                      className={styles.storageSegment}
+                      data-index={index}
+                      key={category.name}
+                      onMouseEnter={() => setHoveredCategory(index)}
+                      onMouseLeave={() => setHoveredCategory(null)}
+                      style={{
+                        backgroundColor: category.color,
+                        flex: `0 1 ${(category.size / totalStorage) * 100}%`,
+                        opacity:
+                          hoveredCategory === null ||
+                          hoveredCategory === index
+                            ? 1
+                            : 0.3,
+                      }}
+                    />
+                  ))}
                   <i
-                    className={styles.storageSegment}
-                    data-index={index}
-                    key={category.name}
-                    onMouseEnter={() => setHoveredCategory(index)}
-                    onMouseLeave={() => setHoveredCategory(null)}
+                    className={`${styles.storageSegment} ${styles.freeSegment}`}
                     style={{
-                      backgroundColor: category.color,
-                      flex: `0 1 ${(category.size / totalStorage) * 100}%`,
-                      opacity:
-                        hoveredCategory === null ||
-                        hoveredCategory === index
-                          ? 1
-                          : 0.3,
+                      flex: `0 1 ${((totalStorage - usedStorage) / totalStorage) * 100}%`,
                     }}
-                  />
-                ))}
-                <i
-                  className={`${styles.storageSegment} ${styles.freeSegment}`}
-                  style={{
-                    flex: `0 1 ${((totalStorage - usedStorage) / totalStorage) * 100}%`,
-                  }}
-                />
-              </div>
-              <div className={styles.legend}>
-                {storageCategories.map((category, index) => (
+                    />
+                  </div>
+                  <div className={styles.legend}>
+                  {storageCategories.map((category, index) => (
+                    <span
+                      className={styles.legendItem}
+                      key={category.name}
+                      onMouseEnter={() => setHoveredCategory(index)}
+                      onMouseLeave={() => setHoveredCategory(null)}
+                    >
+                      <span
+                        className={styles.categoryDot}
+                        style={{ backgroundColor: category.color }}
+                      />
+                      {category.name}
+                      <span className={styles.muted}>
+                        {formatSize(category.size)}
+                      </span>
+                    </span>
+                  ))}
                   <span
-                    className={styles.legendItem}
-                    key={category.name}
-                    onMouseEnter={() => setHoveredCategory(index)}
+                    className={`${styles.legendItem} ${styles.freeLegend}`}
+                    onMouseEnter={() => setHoveredCategory(null)}
                     onMouseLeave={() => setHoveredCategory(null)}
                   >
                     <span
-                      className={styles.categoryDot}
-                      style={{ backgroundColor: category.color }}
+                      className={`${styles.categoryDot} ${styles.freeDot}`}
                     />
-                    {category.name}
+                    Free
                     <span className={styles.muted}>
-                      {formatSize(category.size)}
+                      {formatSize(totalStorage - usedStorage)}
                     </span>
                   </span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section
+              aria-labelledby="quick-access-title"
+              className={`${styles.bentoCard} ${styles.quickCard}`}
+            >
+              <div className={styles.sectionHeader}>
+                <span className={styles.eyebrow}>PICK UP WHERE YOU LEFT OFF</span>
+                <h2 className={styles.sectionHeading} id="quick-access-title">
+                  Quick access
+                </h2>
+              </div>
+              <div className={styles.quickAccess}>
+                {quickAccess.map((item) => (
+                  <a className={styles.folderCard} href="#" key={item.name}>
+                    <Folder aria-hidden="true" />
+                    <b>{item.name}</b>
+                    <span className={styles.muted}>{item.count}</span>
+                  </a>
                 ))}
-                <span
-                  className={`${styles.legendItem} ${styles.freeLegend}`}
-                  onMouseEnter={() => setHoveredCategory(null)}
-                  onMouseLeave={() => setHoveredCategory(null)}
-                >
-                  <span
-                    className={`${styles.categoryDot} ${styles.freeDot}`}
-                  />
-                  Free
-                  <span className={styles.muted}>
-                    {formatSize(totalStorage - usedStorage)}
-                  </span>
+              </div>
+            </section>
+
+            <section
+              aria-labelledby="recent-title"
+              className={`${styles.bentoCard} ${styles.recentCard}`}
+            >
+              <div className={styles.recentHeading}>
+                <div className={styles.sectionHeader}>
+                  <span className={styles.eyebrow}>LAST OPENED</span>
+                  <h2 className={styles.sectionHeading} id="recent-title">
+                    Recent files
+                  </h2>
+                </div>
+                {selectedExtensions.size > 0 && (
+                  <div className={styles.activeFilter}>
+                    <code>{selectedList.join("  ")}</code>
+                    <button onClick={clearExtensions} type="button">
+                      Clear filter
+                    </button>
+                  </div>
+                )}
+                <span aria-label="View options" className={styles.viewOptions}>
+                  <button
+                    aria-label="List view"
+                    className={`${styles.viewButton} ${styles.selectedView}`}
+                    type="button"
+                  >
+                    <List aria-hidden="true" />
+                  </button>
+                  <button
+                    aria-label="Grid view"
+                    className={styles.viewButton}
+                    type="button"
+                  >
+                    <Grid2X2 aria-hidden="true" />
+                  </button>
                 </span>
               </div>
-            </div>
-          </div>
-
-          <h2 className={styles.sectionHeading}>Quick access</h2>
-          <div className={styles.quickAccess}>
-            {quickAccess.map((item) => (
-              <a className={styles.folderCard} href="#" key={item.name}>
-                <b>{item.name}</b>
-                <span className={styles.muted}>{item.count}</span>
-              </a>
-            ))}
-          </div>
-
-          <div className={styles.recentHeading}>
-            <h2 className={styles.sectionHeading}>Recent</h2>
-            {selectedExtensions.size > 0 && (
-              <div className={styles.activeFilter}>
-                <code>{selectedList.join("  ")}</code>
-                <button onClick={clearExtensions} type="button">
-                  Clear filter
-                </button>
+              <div className={`${styles.fileRow} ${styles.tableHeader}`}>
+                <span>Name</span>
+                <span>Location</span>
+                <span className={`${styles.numeric} ${styles.sizeColumn}`}>
+                  Size
+                </span>
+                <span className={styles.openedColumn}>Opened</span>
               </div>
-            )}
-            <span aria-label="View options" className={styles.viewOptions}>
-              <button
-                aria-label="List view"
-                className={`${styles.viewButton} ${styles.selectedView}`}
-                type="button"
-              >
-                <List aria-hidden="true" />
-              </button>
-              <button
-                aria-label="Grid view"
-                className={styles.viewButton}
-                type="button"
-              >
-                <Grid2X2 aria-hidden="true" />
-              </button>
-            </span>
-          </div>
-          <div className={`${styles.fileRow} ${styles.tableHeader}`}>
-            <span>Name</span>
-            <span>Location</span>
-            <span className={`${styles.numeric} ${styles.sizeColumn}`}>
-              Size
-            </span>
-            <span className={styles.openedColumn}>Opened</span>
-          </div>
-          <div className={styles.files}>
-            {visibleFiles.map((file) => {
-              const FileTypeIcon = fileIcons[file.icon];
-              return (
-                <div className={styles.fileRow} key={file.name}>
-                  <span className={styles.fileName}>
-                    <FileTypeIcon aria-hidden="true" />
-                    {file.name}
-                  </span>
-                  <span className={styles.muted}>{file.location}</span>
-                  <span
-                    className={`${styles.numeric} ${styles.muted} ${styles.sizeColumn}`}
-                  >
-                    {file.size}
-                  </span>
-                  <span className={`${styles.muted} ${styles.openedColumn}`}>
-                    {file.opened}
-                  </span>
+              <div className={styles.files}>
+                {visibleFiles.map((file) => {
+                  const FileTypeIcon = fileIcons[file.icon];
+                  return (
+                    <div className={styles.fileRow} key={file.name}>
+                      <span className={styles.fileName}>
+                        <FileTypeIcon aria-hidden="true" />
+                        {file.name}
+                      </span>
+                      <span className={styles.muted}>{file.location}</span>
+                      <span
+                        className={`${styles.numeric} ${styles.muted} ${styles.sizeColumn}`}
+                      >
+                        {file.size}
+                      </span>
+                      <span className={`${styles.muted} ${styles.openedColumn}`}>
+                        {file.opened}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+              {visibleFiles.length === 0 && (
+                <div className={styles.emptyState}>
+                  No recent files with these extensions
                 </div>
-              );
-            })}
+              )}
+            </section>
           </div>
-          {visibleFiles.length === 0 && (
-            <div className={styles.emptyState}>
-              No recent files with these extensions
-            </div>
-          )}
         </div>
       </main>
     </div>
