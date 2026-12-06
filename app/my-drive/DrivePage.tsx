@@ -136,9 +136,33 @@ export default function MyDrive({
   const [view, setView] = useState<"list" | "grid">("list");
   const [ascending, setAscending] = useState(true);
   const [openFileMenu, setOpenFileMenu] = useState<string | null>(null);
+  const [previewFile, setPreviewFile] = useState<DriveFile | null>(null);
   const extensionPickerRef = useRef<HTMLDivElement>(null);
   const extensionSearchRef = useRef<HTMLInputElement>(null);
   const addButtonRef = useRef<HTMLButtonElement>(null);
+  const previewDialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = previewDialogRef.current;
+    if (!dialog) return;
+
+    if (previewFile && !dialog.open) dialog.showModal();
+    else if (!previewFile && dialog.open) dialog.close();
+  }, [previewFile]);
+
+  useEffect(() => {
+    if (!previewFile) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setPreviewFile(null);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [previewFile]);
 
   const availableExtensions = useMemo(() => {
     const counts = new Map<string, number>();
@@ -657,7 +681,10 @@ export default function MyDrive({
                     {openFileMenu === file.id && (
                       <div className={styles.fileMenu} role="menu">
                         <button
-                          onClick={() => setOpenFileMenu(null)}
+                          onClick={() => {
+                            setOpenFileMenu(null);
+                            setPreviewFile(file);
+                          }}
                           role="menuitem"
                           type="button"
                         >
@@ -768,7 +795,10 @@ export default function MyDrive({
                     {openFileMenu === file.id && (
                       <div className={styles.fileMenu} role="menu">
                         <button
-                          onClick={() => setOpenFileMenu(null)}
+                          onClick={() => {
+                            setOpenFileMenu(null);
+                            setPreviewFile(file);
+                          }}
                           role="menuitem"
                           type="button"
                         >
@@ -812,6 +842,73 @@ export default function MyDrive({
           )}
         </div>
       </main>
+      <dialog
+        aria-labelledby="preview-title"
+        className={styles.previewDialog}
+        onCancel={(event) => {
+          event.preventDefault();
+          setPreviewFile(null);
+        }}
+        onClose={() => setPreviewFile(null)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) setPreviewFile(null);
+        }}
+        ref={previewDialogRef}
+      >
+        {previewFile && (
+          <>
+            <header className={styles.previewHeader}>
+              <div className={styles.previewHeading}>
+                <FileImage aria-hidden="true" />
+                <div>
+                  <span>File preview</span>
+                  <h2 id="preview-title">{previewFile.name}</h2>
+                </div>
+              </div>
+              <button
+                aria-label="Close preview"
+                className={styles.previewClose}
+                onClick={() => setPreviewFile(null)}
+                type="button"
+              >
+                <X aria-hidden="true" />
+              </button>
+            </header>
+            <div className={styles.previewBody}>
+              <div className={styles.previewStage}>
+                <FileImage aria-hidden="true" />
+                <strong>Preview unavailable</strong>
+                <p>
+                  This demo file has no stored contents to display yet.
+                </p>
+              </div>
+              <aside aria-label="File details" className={styles.previewDetails}>
+                <h3>Details</h3>
+                <dl>
+                  <div>
+                    <dt>Type</dt>
+                    <dd>
+                      {previewFile.type} ({previewFile.extension})
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Size</dt>
+                    <dd>{previewFile.size}</dd>
+                  </div>
+                  <div>
+                    <dt>Modified</dt>
+                    <dd>{previewFile.modified}</dd>
+                  </div>
+                  <div>
+                    <dt>Owner</dt>
+                    <dd>{previewFile.owner}</dd>
+                  </div>
+                </dl>
+              </aside>
+            </div>
+          </>
+        )}
+      </dialog>
     </div>
   );
 }
