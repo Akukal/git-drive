@@ -5,6 +5,35 @@
   min-height: 40px;
 }
 
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  color: #737373;
+  font-size: 13px;
+}
+
+.breadcrumbs a {
+  color: #525252;
+}
+
+.breadcrumbs a:hover {
+  color: #0e5c3c;
+  text-decoration: underline;
+}
+
+.breadcrumbItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.breadcrumbItem[aria-current="page"] {
+  color: #171717;
+}
+
 .titleMenu,
 .infoWrap,
 .aiWrap,
@@ -325,6 +354,22 @@
   font-weight: 500;
 }
 
+.folderName {
+  text-decoration: none;
+}
+
+.folderName:hover .fileNameText {
+  color: #0e5c3c;
+  text-decoration: underline;
+}
+
+.folderIcon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: #b98535;
+}
+
 .fileNameText {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -411,6 +456,29 @@
   border: 1px solid #e4e4e7;
   border-radius: 12px;
   background: #fff;
+}
+
+.folderCard {
+  color: inherit;
+  text-decoration: none;
+}
+
+.folderCard:hover {
+  border-color: #bfdccb;
+  background: #f8fbf9;
+}
+
+.folderPreview {
+  display: grid;
+  place-items: center;
+  height: 136px;
+  background: #fbf7ef;
+  color: #b98535;
+}
+
+.folderPreview svg {
+  width: 32px;
+  height: 32px;
 }
 
 .imagePreview {
