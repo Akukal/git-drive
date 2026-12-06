@@ -26,6 +26,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type FormEvent,
 } from "react";
 import NewButton from "../../components/NewButton";
 import shell from "../page.module.css";
@@ -121,6 +122,7 @@ export default function MyDrive({
   const currentFolder =
     folders.find((folder) => folder.id === currentFolderId) ?? null;
   const folderNotFound = currentFolderId !== null && currentFolder === null;
+  const [driveFiles, setDriveFiles] = useState(files);
   const [selectedExtensions, setSelectedExtensions] = useState<Set<string>>(
     () => new Set(),
   );
@@ -137,10 +139,14 @@ export default function MyDrive({
   const [ascending, setAscending] = useState(true);
   const [openFileMenu, setOpenFileMenu] = useState<string | null>(null);
   const [previewFile, setPreviewFile] = useState<DriveFile | null>(null);
+  const [renamingFile, setRenamingFile] = useState<DriveFile | null>(null);
+  const [renameValue, setRenameValue] = useState("");
+  const [renameError, setRenameError] = useState<string | null>(null);
   const extensionPickerRef = useRef<HTMLDivElement>(null);
   const extensionSearchRef = useRef<HTMLInputElement>(null);
   const addButtonRef = useRef<HTMLButtonElement>(null);
   const previewDialogRef = useRef<HTMLDialogElement>(null);
+  const renameDialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const dialog = previewDialogRef.current;
@@ -164,13 +170,36 @@ export default function MyDrive({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [previewFile]);
 
+  useEffect(() => {
+    const dialog = renameDialogRef.current;
+    if (!dialog) return;
+
+    if (renamingFile && !dialog.open) dialog.showModal();
+    else if (!renamingFile && dialog.open) dialog.close();
+  }, [renamingFile]);
+
+  useEffect(() => {
+    if (!renamingFile) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setRenamingFile(null);
+        setRenameError(null);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [renamingFile]);
+
   const availableExtensions = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const file of files) {
+    for (const file of driveFiles) {
       counts.set(file.extension, (counts.get(file.extension) ?? 0) + 1);
     }
     return [...counts].map(([name, count]) => ({ name, count }));
-  }, []);
+  }, [driveFiles]);
 
   const filteredExtensions = useMemo(() => {
     const query = extensionSearch.trim().toLowerCase().replace(/^\./, "");
@@ -184,7 +213,7 @@ export default function MyDrive({
       (key) => filters[key] !== initialFilters[key],
     );
     const query = driveSearch.trim().toLowerCase();
-    return files
+    return driveFiles
       .filter((file) => {
         if (file.folderId !== currentFolderId) return false;
         const matchesExtension =
@@ -202,7 +231,14 @@ export default function MyDrive({
           ? a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
           : b.name.localeCompare(a.name, undefined, { sensitivity: "base" }),
       );
-  }, [ascending, currentFolderId, driveSearch, filters, selectedExtensions]);
+  }, [
+    ascending,
+    currentFolderId,
+    driveFiles,
+    driveSearch,
+    filters,
+    selectedExtensions,
+  ]);
 
   const visibleFolders = folders
     .filter((folder) => folder.parentId === currentFolderId)
@@ -219,6 +255,56 @@ export default function MyDrive({
     breadcrumbs.unshift(parentFolder);
     parentId = parentFolder.parentId;
   }
+
+  const beginRename = (file: DriveFile) => {
+    setOpenFileMenu(null);
+    setRenameValue(file.name);
+    setRenameError(null);
+    setRenamingFile(file);
+  };
+
+  const submitRename = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!renamingFile) return;
+
+    const nextName = renameValue.trim();
+    const extension = renamingFile.extension.toLowerCase();
+    if (!nextName || nextName.toLowerCase() === extension) {
+      setRenameError("Enter a file name.");
+      return;
+    }
+    if (/[\\/]/.test(nextName)) {
+      setRenameError("File names cannot contain slashes.");
+      return;
+    }
+    if (!nextName.toLowerCase().endsWith(extension)) {
+      setRenameError(`Keep the ${renamingFile.extension} extension.`);
+      return;
+    }
+    if (!nextName.slice(0, -extension.length).trim()) {
+      setRenameError("Enter a name before the file extension.");
+      return;
+    }
+    if (
+      driveFiles.some(
+        (file) =>
+          file.id !== renamingFile.id &&
+          file.folderId === renamingFile.folderId &&
+          file.name.toLowerCase() === nextName.toLowerCase(),
+      )
+    ) {
+      setRenameError("A file with this name already exists in this folder.");
+      return;
+    }
+
+    setDriveFiles((current) =>
+      current.map((file) =>
+        file.id === renamingFile.id ? { ...file, name: nextName } : file,
+      ),
+    );
+    setRenamingFile(null);
+    setRenameError(null);
+  };
 
   const closeExtensionPicker = useCallback(() => {
     setExtensionPickerOpen(false);
@@ -698,7 +784,7 @@ export default function MyDrive({
                           Download
                         </button>
                         <button
-                          onClick={() => setOpenFileMenu(null)}
+                          onClick={() => beginRename(file)}
                           role="menuitem"
                           type="button"
                         >
@@ -812,7 +898,7 @@ export default function MyDrive({
                           Download
                         </button>
                         <button
-                          onClick={() => setOpenFileMenu(null)}
+                          onClick={() => beginRename(file)}
                           role="menuitem"
                           type="button"
                         >
@@ -907,6 +993,90 @@ export default function MyDrive({
               </aside>
             </div>
           </>
+        )}
+      </dialog>
+      <dialog
+        aria-labelledby="rename-title"
+        className={styles.renameDialog}
+        onCancel={(event) => {
+          event.preventDefault();
+          setRenamingFile(null);
+          setRenameError(null);
+        }}
+        onClose={() => {
+          setRenamingFile(null);
+          setRenameError(null);
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) {
+            setRenamingFile(null);
+            setRenameError(null);
+          }
+        }}
+        ref={renameDialogRef}
+      >
+        {renamingFile && (
+          <form className={styles.renameForm} onSubmit={submitRename}>
+            <header className={styles.renameHeader}>
+              <div>
+                <span>File actions</span>
+                <h2 id="rename-title">Rename file</h2>
+              </div>
+              <button
+                aria-label="Close rename dialog"
+                className={styles.previewClose}
+                onClick={() => {
+                  setRenamingFile(null);
+                  setRenameError(null);
+                }}
+                type="button"
+              >
+                <X aria-hidden="true" />
+              </button>
+            </header>
+            <div className={styles.renameFields}>
+              <label htmlFor="rename-file-input">File name</label>
+              <input
+                aria-describedby={
+                  renameError
+                    ? "rename-help rename-error"
+                    : "rename-help"
+                }
+                aria-invalid={renameError !== null}
+                autoFocus
+                id="rename-file-input"
+                maxLength={255}
+                onChange={(event) => {
+                  setRenameValue(event.target.value);
+                  setRenameError(null);
+                }}
+                value={renameValue}
+              />
+              <p id="rename-help">
+                Keep the {renamingFile.extension} extension.
+              </p>
+              {renameError && (
+                <p className={styles.renameError} id="rename-error" role="alert">
+                  {renameError}
+                </p>
+              )}
+            </div>
+            <footer className={styles.renameActions}>
+              <button
+                className={styles.renameCancel}
+                onClick={() => {
+                  setRenamingFile(null);
+                  setRenameError(null);
+                }}
+                type="button"
+              >
+                Cancel
+              </button>
+              <button className={styles.renameSubmit} type="submit">
+                Rename
+              </button>
+            </footer>
+          </form>
         )}
       </dialog>
     </div>
