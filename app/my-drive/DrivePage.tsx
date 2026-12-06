@@ -379,7 +379,7 @@ export default function MyDrive({
             <Folder aria-hidden="true" />
             My Drive
           </Link>
-          <a className={shell.navItem} href="#">
+          <a className={shell.navItem} href="/recent">
             <Clock3 aria-hidden="true" />
             Recent
           </a>

@@ -422,7 +422,7 @@ export default function Home() {
             <Folder aria-hidden="true" />
             My Drive
           </a>
-          <a className={styles.navItem} href="#">
+          <a className={styles.navItem} href="/recent">
             <Clock3 aria-hidden="true" />
             Recent
           </a>
