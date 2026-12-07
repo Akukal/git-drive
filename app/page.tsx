@@ -3,24 +3,21 @@
 import {
   Box,
   Check,
-  Clock3,
   FileText,
   Folder,
   Grid2X2,
-  House,
   Image as ImageIcon,
   Info,
   List,
   Music2,
   Plus,
   Search,
-  Star,
-  Trash2,
   Video,
   X,
   type LucideIcon,
 } from "lucide-react";
-import NewButton from "../components/NewButton";
+import Header from "../components/Header";
+import Navbar from "../components/Navbar";
 import {
   useCallback,
   useEffect,
@@ -411,30 +408,7 @@ export default function Home() {
   return (
     <div className={styles.app}>
       <aside className={styles.sidebar}>
-        <div className={styles.brand}>GitDrive</div>
-        <NewButton />
-        <nav aria-label="Main navigation" className={styles.navigation}>
-          <a className={`${styles.navItem} ${styles.active}`} href="#">
-            <House aria-hidden="true" />
-            Home
-          </a>
-          <a className={styles.navItem} href="/my-drive">
-            <Folder aria-hidden="true" />
-            My Drive
-          </a>
-          <a className={styles.navItem} href="/recent">
-            <Clock3 aria-hidden="true" />
-            Recent
-          </a>
-          <a className={styles.navItem} href="#">
-            <Star aria-hidden="true" />
-            Starred
-          </a>
-          <a className={styles.navItem} href="#">
-            <Trash2 aria-hidden="true" />
-            Trash
-          </a>
-        </nav>
+        <Navbar activePage="home" />
 
         <div className={styles.filterHeading}>
           <span>Quick access</span>
@@ -699,18 +673,11 @@ export default function Home() {
       </aside>
 
       <main className={styles.main}>
-        <div className={styles.toolbar}>
-          <label className={styles.globalSearch}>
-            <Search aria-hidden="true" />
-            <input aria-label="Search" placeholder="Search in Drive" />
-          </label>
-          <a
-            href="/login"
-            className={styles.connectButton}
-          >
+        <Header>
+          <a className={styles.connectButton} href="/login">
             Connect
           </a>
-        </div>
+        </Header>
         <div className={styles.content}>
           <div className={styles.bentoGrid}>
             <section
