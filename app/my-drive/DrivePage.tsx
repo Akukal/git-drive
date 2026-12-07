@@ -4,22 +4,20 @@ import {
   ArrowUp,
   Check,
   ChevronDown,
-  Clock3,
   FileImage,
   Folder,
   Grid2X2,
-  House,
   Info,
   List,
   MoreVertical,
   Plus,
   Search,
   Sparkles,
-  Star,
-  Trash2,
   X,
 } from "lucide-react";
 import Link from "next/link";
+import Header from "../../components/Header";
+import Navbar from "../../components/Navbar";
 import {
   useCallback,
   useEffect,
@@ -28,7 +26,6 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import NewButton from "../../components/NewButton";
 import shell from "../page.module.css";
 import styles from "./page.module.css";
 
@@ -364,34 +361,7 @@ export default function MyDrive({
   return (
     <div className={shell.app}>
       <aside className={shell.sidebar}>
-        <div className={shell.brand}>GitDrive</div>
-        <NewButton />
-        <nav aria-label="Main navigation" className={shell.navigation}>
-          <Link className={shell.navItem} href="/">
-            <House aria-hidden="true" />
-            Home
-          </Link>
-          <Link
-            aria-current="page"
-            className={`${shell.navItem} ${shell.active}`}
-            href="/my-drive"
-          >
-            <Folder aria-hidden="true" />
-            My Drive
-          </Link>
-          <a className={shell.navItem} href="/recent">
-            <Clock3 aria-hidden="true" />
-            Recent
-          </a>
-          <a className={shell.navItem} href="#">
-            <Star aria-hidden="true" />
-            Starred
-          </a>
-          <a className={shell.navItem} href="#">
-            <Trash2 aria-hidden="true" />
-            Trash
-          </a>
-        </nav>
+        <Navbar activePage="my-drive" />
 
         <div className={shell.filterHeading}>
           <span>File types</span>
@@ -517,20 +487,11 @@ export default function MyDrive({
       </aside>
 
       <main className={shell.main}>
-        <div className={shell.toolbar}>
-          <label className={shell.globalSearch}>
-            <Search aria-hidden="true" />
-            <input
-              aria-label="Search"
-              onChange={(event) => setDriveSearch(event.target.value)}
-              placeholder="Search in Drive"
-              value={driveSearch}
-            />
-          </label>
+        <Header onSearchChange={setDriveSearch} searchValue={driveSearch}>
           <span aria-label="Account" className={shell.avatar}>
             RA
           </span>
-        </div>
+        </Header>
 
         <div className={shell.content}>
           <header className={styles.driveHeader}>

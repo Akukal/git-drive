@@ -16,8 +16,8 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import HomeHeader from "../components/HomeHeader";
-import HomeNavbar from "../components/HomeNavbar";
+import Header from "../components/Header";
+import Navbar from "../components/Navbar";
 import {
   useCallback,
   useEffect,
@@ -408,7 +408,7 @@ export default function Home() {
   return (
     <div className={styles.app}>
       <aside className={styles.sidebar}>
-        <HomeNavbar />
+        <Navbar activePage="home" />
 
         <div className={styles.filterHeading}>
           <span>Quick access</span>
@@ -673,7 +673,11 @@ export default function Home() {
       </aside>
 
       <main className={styles.main}>
-        <HomeHeader />
+        <Header>
+          <a className={styles.connectButton} href="/login">
+            Connect
+          </a>
+        </Header>
         <div className={styles.content}>
           <div className={styles.bentoGrid}>
             <section
