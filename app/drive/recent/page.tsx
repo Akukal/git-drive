@@ -9,7 +9,6 @@ import {
   Grid2X2,
   House,
   Image as ImageIcon,
-  Info,
   List,
   Music2,
   Plus,
@@ -20,7 +19,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import NewButton from "../../components/NewButton";
+import NewButton from "../../../components/NewButton";
 import {
   useCallback,
   useEffect,
@@ -28,7 +27,7 @@ import {
   useRef,
   useState,
 } from "react";
-import styles from "../../app/page.module.css";
+import styles from "../page.module.css";
 
 const extensions = [
   { name: ".jpg", count: 84 },
@@ -142,15 +141,15 @@ export default function RecentPage() {
         <div className={styles.brand}>GitDrive</div>
         <NewButton />
         <nav aria-label="Main navigation" className={styles.navigation}>
-          <a className={styles.navItem} href="/">
+          <a className={styles.navItem} href="/drive">
             <House aria-hidden="true" />
             Home
           </a>
-          <a className={styles.navItem} href="/my-drive">
+          <a className={styles.navItem} href="/drive/my-drive">
             <Folder aria-hidden="true" />
             My Drive
           </a>
-          <a className={`${styles.navItem} ${styles.active}`} href="/recent">
+          <a className={`${styles.navItem} ${styles.active}`} href="/drive/recent">
             <Clock3 aria-hidden="true" />
             Recent
           </a>
@@ -240,7 +239,7 @@ export default function RecentPage() {
                   ))
                 ) : (
                   <div className={styles.noMatches}>
-                    No extension matches "{search.trim()}".
+                    No extension matches &ldquo;{search.trim()}&rdquo;.
                   </div>
                 )}
               </div>
