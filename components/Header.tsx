@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Search } from "lucide-react";
-import styles from "../app/page.module.css";
+import styles from "../app/drive/page.module.css";
 
 type HeaderProps = {
   children: ReactNode;

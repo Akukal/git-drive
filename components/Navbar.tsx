@@ -1,7 +1,7 @@
 import { Clock3, Folder, House, Star, Trash2 } from "lucide-react";
 import Link from "next/link";
 import NewButton from "./NewButton";
-import styles from "../app/page.module.css";
+import styles from "../app/drive/page.module.css";
 
 type NavbarProps = {
   activePage: "home" | "my-drive";
@@ -18,7 +18,7 @@ export default function Navbar({ activePage }: NavbarProps) {
           className={`${styles.navItem} ${
             activePage === "home" ? styles.active : ""
           }`}
-          href="/"
+          href="/drive"
         >
           <House aria-hidden="true" />
           Home
@@ -28,12 +28,12 @@ export default function Navbar({ activePage }: NavbarProps) {
           className={`${styles.navItem} ${
             activePage === "my-drive" ? styles.active : ""
           }`}
-          href="/my-drive"
+          href="/drive/my-drive"
         >
           <Folder aria-hidden="true" />
           My Drive
         </Link>
-        <Link className={styles.navItem} href="/recent">
+        <Link className={styles.navItem} href="/drive/recent">
           <Clock3 aria-hidden="true" />
           Recent
         </Link>

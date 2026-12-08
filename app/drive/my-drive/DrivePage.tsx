@@ -16,8 +16,8 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import Header from "../../components/Header";
-import Navbar from "../../components/Navbar";
+import Header from "../../../components/Header";
+import Navbar from "../../../components/Navbar";
 import {
   useCallback,
   useEffect,
@@ -578,11 +578,11 @@ export default function MyDrive({
           </header>
 
           <nav aria-label="Breadcrumb" className={styles.breadcrumbs}>
-            <Link href="/my-drive">My Drive</Link>
+            <Link href="/drive/my-drive">My Drive</Link>
             {breadcrumbs.map((folder) => (
               <span className={styles.breadcrumbItem} key={folder.id}>
                 <span aria-hidden="true">/</span>
-                <Link href={`/my-drive/folders/${folder.id}`}>
+                <Link href={`/drive/my-drive/folders/${folder.id}`}>
                   {folder.name}
                 </Link>
               </span>
@@ -760,7 +760,7 @@ export default function MyDrive({
                 <div className={styles.tableRow} key={folder.id} role="row">
                   <Link
                     className={`${styles.fileName} ${styles.folderName}`}
-                    href={`/my-drive/folders/${folder.id}`}
+                    href={`/drive/my-drive/folders/${folder.id}`}
                     role="cell"
                   >
                     <Folder aria-hidden="true" className={styles.folderIcon} />
@@ -790,7 +790,7 @@ export default function MyDrive({
               )}
               {folderNotFound && (
                 <p className={styles.emptyState}>
-                  Folder not found. <Link href="/my-drive">Return to My Drive</Link>
+                  Folder not found. <Link href="/drive/my-drive">Return to My Drive</Link>
                 </p>
               )}
             </section>
@@ -802,7 +802,7 @@ export default function MyDrive({
               {visibleFolders.map((folder) => (
                 <Link
                   className={`${styles.fileCard} ${styles.folderCard}`}
-                  href={`/my-drive/folders/${folder.id}`}
+                  href={`/drive/my-drive/folders/${folder.id}`}
                   key={folder.id}
                 >
                   <div className={styles.folderPreview}>
@@ -882,7 +882,7 @@ export default function MyDrive({
               )}
               {folderNotFound && (
                 <p className={styles.emptyState}>
-                  Folder not found. <Link href="/my-drive">Return to My Drive</Link>
+                  Folder not found. <Link href="/drive/my-drive">Return to My Drive</Link>
                 </p>
               )}
             </section>
