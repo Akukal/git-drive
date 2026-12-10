@@ -426,7 +426,7 @@ export default function Home() {
             <Clock3 aria-hidden="true" />
             Recent
           </a>
-          <a className={styles.navItem} href="#">
+          <a className={styles.navItem} href="/starred">
             <Star aria-hidden="true" />
             Starred
           </a>

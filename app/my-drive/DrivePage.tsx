@@ -383,7 +383,7 @@ export default function MyDrive({
             <Clock3 aria-hidden="true" />
             Recent
           </a>
-          <a className={shell.navItem} href="#">
+          <a className={shell.navItem} href="/starred">
             <Star aria-hidden="true" />
             Starred
           </a>
