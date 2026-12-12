@@ -1,12 +1,16 @@
 import { FolderGit2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CompanyProfileSections } from "./components/landing/CompanyProfileSections";
+import {
+  AboutSection,
+  CompanyProfileSections,
+} from "./components/landing/CompanyProfileSections";
 import { FileMarquee } from "./components/landing/FileMarquee";
 import { HeroSimulator } from "./components/landing/HeroSimulator";
 import { InteractiveBento } from "./components/landing/InteractiveBento";
 import { Navbar } from "./components/landing/Navbar";
 import { PipelineAndHistoryLab } from "./components/landing/PipelineAndHistoryLab";
+import { SmoothScroll } from "./components/landing/SmoothScroll";
 
 export const metadata: Metadata = {
   title: "GitDrive — Cloud Drive Berbasis Repository GitHub Privat",
@@ -17,11 +21,13 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <div className="min-h-screen bg-[#fafcf9] text-[#111814] selection:bg-[#137A4F] selection:text-white">
+      <SmoothScroll />
       <Navbar />
 
       <main>
         <HeroSimulator />
         <FileMarquee />
+        <AboutSection />
         <InteractiveBento />
         <PipelineAndHistoryLab />
         <CompanyProfileSections />
