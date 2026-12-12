@@ -154,6 +154,88 @@ const FAQS = [
   },
 ];
 
+export function AboutSection() {
+  return (
+    <section id="tentang" className="py-20 sm:py-28">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+          <ScrollReveal>
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#e6f2eb] px-3 py-1 text-[12px] font-semibold text-[#0E5C3C]">
+              <Compass className="h-3.5 w-3.5" />
+              Profil Perusahaan & Misi
+            </span>
+            <h2 className="mt-4 text-[30px] font-semibold leading-tight tracking-[-0.02em] text-[#101813] sm:text-[40px]">
+              Lahir dari rasa jengah terhadap cloud yang mengunci datamu sendiri.
+            </h2>
+            <p className="mt-4 text-[16px] leading-relaxed text-[#4f5d54]">
+              <strong className="font-semibold text-[#111814]">GitDrive</strong>{" "}
+              dibangun dengan keyakinan sederhana: antarmuka penyimpanan cloud modern
+              seharusnya ramah seperti Google Drive, namun infrastrukturnya tidak
+              perlu memonopoli datamu.
+            </p>
+            <p className="mt-3 text-[15.5px] leading-relaxed text-[#55645b]">
+              Dengan memadukan Next.js, indeks metadata PostgreSQL, dan repository
+              privat GitHub milik tiap pengguna, kami menciptakan ruang kerja file
+              yang ringan, cepat dicari, dan 100% berada di bawah kendali pemiliknya.
+            </p>
+
+            {/* Animated Metrics */}
+            <div className="mt-8 grid grid-cols-3 gap-4 rounded-2xl border border-[#dce8e0] bg-[#f7faf8] p-5">
+              <div>
+                <p className="text-[28px] font-semibold text-[#137A4F] sm:text-[34px]">
+                  <AnimatedNumber target={100} suffix="%" />
+                </p>
+                <p className="mt-0.5 text-[12.5px] text-[#56655c]">
+                  Repo privat milikmu
+                </p>
+              </div>
+              <div className="border-x border-[#dce8e0] px-3">
+                <p className="text-[28px] font-semibold text-[#111814] sm:text-[34px]">
+                  <AnimatedNumber target={50} suffix=" MB" />
+                </p>
+                <p className="mt-0.5 text-[12.5px] text-[#56655c]">
+                  Target maks. per file
+                </p>
+              </div>
+              <div className="pl-2">
+                <p className="text-[28px] font-semibold text-[#111814] sm:text-[34px]">
+                  <AnimatedNumber target={0} />
+                </p>
+                <p className="mt-0.5 text-[12.5px] text-[#56655c]">
+                  Vendor lock-in
+                </p>
+              </div>
+            </div>
+          </ScrollReveal>
+
+          <div className="space-y-4">
+            {VALUES.map((val, index) => {
+              const Icon = val.icon;
+              return (
+                <ScrollReveal key={val.title} delayMs={index * 90} direction="left">
+                  <div className="group flex items-start gap-4 rounded-2xl border border-[#dce8e0] bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#137A4F]/50 hover:shadow-md">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e6f2eb] text-[#137A4F] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <h3 className="text-[16.5px] font-semibold text-[#111814]">
+                        {val.title}
+                      </h3>
+                      <p className="mt-1 text-[14px] leading-relaxed text-[#55645b]">
+                        {val.desc}
+                      </p>
+                    </div>
+                  </div>
+                </ScrollReveal>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function CompanyProfileSections() {
   const [activePhase, setActivePhase] = useState("mvp");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -163,84 +245,6 @@ export function CompanyProfileSections() {
 
   return (
     <>
-      {/* Tentang Kami / Company Profile Story */}
-      <section id="tentang" className="py-20 sm:py-28">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-            <ScrollReveal>
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#e6f2eb] px-3 py-1 text-[12px] font-semibold text-[#0E5C3C]">
-                <Compass className="h-3.5 w-3.5" />
-                Profil Perusahaan & Misi
-              </span>
-              <h2 className="mt-4 text-[30px] font-semibold leading-tight tracking-[-0.02em] text-[#101813] sm:text-[40px]">
-                Lahir dari rasa jengah terhadap cloud yang mengunci datamu sendiri.
-              </h2>
-              <p className="mt-4 text-[16px] leading-relaxed text-[#4f5d54]">
-                <strong className="font-semibold text-[#111814]">GitDrive</strong>{" "}
-                dibangun dengan keyakinan sederhana: antarmuka penyimpanan cloud modern
-                seharusnya ramah seperti Google Drive, namun infrastrukturnya tidak
-                perlu memonopoli datamu.
-              </p>
-              <p className="mt-3 text-[15.5px] leading-relaxed text-[#55645b]">
-                Dengan memadukan Next.js, indeks metadata PostgreSQL, dan repository
-                privat GitHub milik tiap pengguna, kami menciptakan ruang kerja file
-                yang ringan, cepat dicari, dan 100% berada di bawah kendali pemiliknya.
-              </p>
-
-              {/* Animated Metrics */}
-              <div className="mt-8 grid grid-cols-3 gap-4 rounded-2xl border border-[#dce8e0] bg-[#f7faf8] p-5">
-                <div>
-                  <p className="text-[28px] font-semibold text-[#137A4F] sm:text-[34px]">
-                    <AnimatedNumber target={100} suffix="%" />
-                  </p>
-                  <p className="mt-0.5 text-[12.5px] text-[#56655c]">
-                    Repo privat milikmu
-                  </p>
-                </div>
-                <div className="border-x border-[#dce8e0] px-3">
-                  <p className="text-[28px] font-semibold text-[#111814] sm:text-[34px]">
-                    <AnimatedNumber target={50} suffix=" MB" />
-                  </p>
-                  <p className="mt-0.5 text-[12.5px] text-[#56655c]">
-                    Target maks. per file
-                  </p>
-                </div>
-                <div className="pl-2">
-                  <p className="text-[28px] font-semibold text-[#111814] sm:text-[34px]">
-                    <AnimatedNumber target={0} />
-                  </p>
-                  <p className="mt-0.5 text-[12.5px] text-[#56655c]">
-                    Vendor lock-in
-                  </p>
-                </div>
-              </div>
-            </ScrollReveal>
-
-            <div className="space-y-4">
-              {VALUES.map((val, index) => {
-                const Icon = val.icon;
-                return (
-                  <ScrollReveal key={val.title} delayMs={index * 90} direction="left">
-                    <div className="group flex items-start gap-4 rounded-2xl border border-[#dce8e0] bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#137A4F]/50 hover:shadow-md">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e6f2eb] text-[#137A4F] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
-                        <Icon className="h-5 w-5" />
-                      </span>
-                      <div>
-                        <h3 className="text-[16.5px] font-semibold text-[#111814]">
-                          {val.title}
-                        </h3>
-                        <p className="mt-1 text-[14px] leading-relaxed text-[#55645b]">
-                          {val.desc}
-                        </p>
-                      </div>
-                    </div>
-                  </ScrollReveal>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* Interactive Roadmap */}
       <section
