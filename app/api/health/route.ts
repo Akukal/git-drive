@@ -2,7 +2,6 @@ import { prisma } from "../../../lib/db";
 
 // Endpoint cek kesehatan sederhana untuk memastikan aplikasi
 // bisa menjangkau database. Tidak mengembalikan data apa pun.
-export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
