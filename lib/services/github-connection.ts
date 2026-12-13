@@ -133,13 +133,16 @@ export async function connectGithub(input: ConnectGithubInput) {
       "Instalasi GitHub App tidak ditemukan untuk akun ini. Coba hubungkan lagi.",
     );
   }
-  if (installation.account?.type !== "User") {
+  // Tipe account dari Octokit adalah union user | organization |
+  // enterprise, dan varian enterprise tidak punya properti `type`.
+  const account = installation.account;
+  if (!account || !("type" in account) || account.type !== "User") {
     throw new GithubConnectError(
       "organization-not-supported",
       "Untuk saat ini storage hanya bisa dihubungkan ke akun GitHub pribadi, bukan organisasi.",
     );
   }
-  if (BigInt(installation.account.id) !== BigInt(githubUser.id)) {
+  if (BigInt(account.id) !== BigInt(githubUser.id)) {
     throw new GithubConnectError(
       "installation-mismatch",
       "Instalasi GitHub tidak cocok dengan akun yang mengotorisasi.",
