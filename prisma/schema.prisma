@@ -1,0 +1,236 @@
+// GitDrive database schema (Prisma 7 + Neon PostgreSQL)
+// Catatan Prisma 7: URL database TIDAK ditulis di sini.
+// CLI membaca DATABASE_URL_UNPOOLED dari prisma.config.ts,
+// runtime membaca DATABASE_URL lewat adapter di lib/db.ts.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================
+// Model autentikasi (Better Auth)
+// Nama model dan field di bawah ini wajib persis seperti ini,
+// karena adapter Better Auth membacanya berdasarkan nama.
+// ============================================================
+
+model User {
+  id            String    @id
+  name          String
+  email         String
+  emailVerified Boolean
+  image         String?
+  createdAt     DateTime
+  updatedAt     DateTime
+  sessions      Session[]
+  accounts      Account[]
+
+  githubConnection  GithubConnection?
+  storageRepository StorageRepository?
+  folders           Folder[]
+  files             File[]
+  uploadJobs        UploadJob[]
+
+  @@unique([email])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime
+  updatedAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime
+  updatedAt             DateTime
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime?
+  updatedAt  DateTime?
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ============================================================
+// Model aplikasi GitDrive
+// ============================================================
+
+enum GithubConnectionStatus {
+  CONNECTED
+  REVOKED
+  DISCONNECTED
+  ERROR
+}
+
+enum StorageProviderType {
+  GITHUB
+}
+
+enum UploadStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+// Koneksi GitHub App milik satu user (otorisasi storage).
+// Token user disimpan dalam bentuk terenkripsi (lihat lib/crypto.ts nanti),
+// bukan teks polos. Installation token tidak disimpan karena umurnya pendek
+// dan dibuat ulang di server setiap kali dibutuhkan.
+model GithubConnection {
+  id                    String                 @id @default(uuid())
+  userId                String                 @unique
+  user                  User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  githubUserId          BigInt                 @unique
+  githubLogin           String
+  installationId        BigInt                 @unique
+  status                GithubConnectionStatus @default(CONNECTED)
+  encryptedAccessToken  String?
+  encryptedRefreshToken String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  connectedAt           DateTime               @default(now())
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+
+  storageRepository StorageRepository?
+
+  @@map("github_connections")
+}
+
+// Repository private tempat file user disimpan (satu per user untuk MVP).
+model StorageRepository {
+  id                 String              @id @default(uuid())
+  userId             String              @unique
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  githubConnectionId String              @unique
+  githubConnection   GithubConnection    @relation(fields: [githubConnectionId], references: [id], onDelete: Cascade)
+  provider           StorageProviderType @default(GITHUB)
+  repositoryId       BigInt              @unique
+  owner              String
+  name               String
+  defaultBranch      String              @default("main")
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  @@unique([owner, name])
+  @@map("storage_repositories")
+}
+
+// Folder bersifat virtual: hanya ada di database, tidak dibuat di repo GitHub.
+model Folder {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parentId  String?
+  parent    Folder?   @relation("FolderTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children  Folder[]  @relation("FolderTree")
+  name      String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  files      File[]
+  uploadJobs UploadJob[]
+
+  // Catatan: di PostgreSQL nilai NULL dianggap berbeda, jadi constraint ini
+  // belum mencegah nama folder kembar di root (parentId = NULL).
+  // Pengecekan nama kembar tetap wajib dilakukan di service layer.
+  @@unique([userId, parentId, name])
+  @@index([userId, parentId, deletedAt])
+  @@map("folders")
+}
+
+// Metadata file. Isi file ada di repo GitHub pada storagePath,
+// contoh "files/<fileId>". Path berbasis ID membuat rename/move
+// cukup mengubah database, tanpa commit baru ke GitHub.
+model File {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folderId    String?
+  folder      Folder?   @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  name        String
+  mimeType    String
+  size        BigInt
+  storagePath String
+  blobSha     String?
+  commitSha   String?
+  isStarred   Boolean   @default(false)
+  lastOpenedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  uploadJobs UploadJob[]
+
+  @@unique([userId, folderId, name])
+  @@index([userId, folderId, deletedAt])
+  @@index([userId, name])
+  @@index([userId, updatedAt])
+  @@map("files")
+}
+
+// Catatan setiap proses upload, dibuat SEBELUM menulis ke GitHub,
+// supaya kegagalan di tengah jalan bisa dilacak dan diulang dengan aman.
+model UploadJob {
+  id             String       @id @default(uuid())
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folderId       String?
+  folder         Folder?      @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  fileId         String?
+  file           File?        @relation(fields: [fileId], references: [id], onDelete: SetNull)
+  idempotencyKey String
+  fileName       String
+  fileSize       BigInt
+  mimeType       String
+  status         UploadStatus @default(PENDING)
+  storagePath    String?
+  errorCode      String?
+  errorMessage   String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  completedAt    DateTime?
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, status, createdAt])
+  @@map("upload_jobs")
+}
