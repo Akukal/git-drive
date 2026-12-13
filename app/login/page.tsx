@@ -1,28 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState, type FormEvent } from "react";
 
 import { signIn } from "../../lib/auth-client";
 
 const inputClass =
   "w-full h-11 px-3.5 rounded-xl border border-[#e2e2e2] bg-white text-sm text-[#171717] outline-none focus:border-[#137a4f] focus:ring-2 focus:ring-[#137a4f]/25";
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    searchParams.has("error")
+      ? "Login dengan GitHub gagal. Coba lagi, ya."
+      : null,
+  );
   const [loading, setLoading] = useState(false);
   const [githubLoading, setGithubLoading] = useState(false);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.has("error")) {
-      setError("Login dengan GitHub gagal. Coba lagi, ya.");
-    }
-  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -160,5 +158,13 @@ export default function LoginPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
   );
 }
